@@ -30,7 +30,11 @@ pipeline {
 
         stage('Validate manifests') {
             steps {
-                sh './ci/scripts/validate.sh'
+                withCredentials([
+                    file(credentialsId: 'sops-age-key', variable: 'SOPS_AGE_KEY_FILE')
+                ]) {
+                    sh './ci/scripts/validate.sh'
+                }
             }
         }
 

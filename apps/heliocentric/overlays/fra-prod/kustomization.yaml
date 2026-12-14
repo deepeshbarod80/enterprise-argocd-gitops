@@ -3,6 +3,8 @@ kind: Kustomization
 namespace: heliocentric
 resources:
   - ../../base
+generators:
+  - secret-generator.yaml
 replicas:
   - name: heliocentric-model
     count: 3
@@ -11,13 +13,3 @@ images:
     newTag: v1
 patches:
   - path: patch-resources.yaml
-  - target:
-      kind: ExternalSecret
-      name: heliocentric-app-secrets
-    patch: |-
-      - op: replace
-        path: /spec/data/0/remoteRef/key
-        value: gitops/fra-prod/heliocentric
-      - op: replace
-        path: /spec/data/1/remoteRef/key
-        value: gitops/fra-prod/heliocentric

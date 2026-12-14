@@ -5,4 +5,3 @@ resources:
   - service.yaml
   - metrics-service.yaml
   - servicemonitor.yaml
-  - externalsecret.yaml

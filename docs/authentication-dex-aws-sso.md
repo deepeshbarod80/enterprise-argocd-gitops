@@ -27,22 +27,23 @@ In the IAM Identity Center management account (region where Identity Center is c
 > Entity ID (`issuer`) and ACS URL (`redirectURI`) must match exactly. If the URLs differ,
 > Dex and IAM Identity Center will reject the assertion or redirect.
 
-## 2. Store the IdP certificate in AWS Secrets Manager
+## 2. Store the IdP certificate in the SOPS-encrypted Secret
 
-The IdP signing certificate is a public certificate but is still managed outside Git for
-consistency and rotation.
+The IAM Identity Center SAML certificate is stored in Git as a SOPS-encrypted Secret at
+`platform/argocd/overlays/sys-dev/secret.enc.yaml` (decrypted by KSOPS into Secret
+`argocd-dex-saml`, key `caData`). It currently contains a placeholder value; replace it
+with the real base64-encoded PEM certificate:
 
 ```bash
 # base64-encode the PEM certificate (single line, no wrapping)
 base64 -w0 idp-cert.pem > idp-cert.b64
 
-aws secretsmanager create-secret --region ap-southeast-2 \
-  --name gitops/sys-dev/argocd-dex \
-  --secret-string "{\"caData\":\"$(cat idp-cert.b64)\"}"
+# edit the placeholder caData value and paste the base64 certificate, then save
+./scripts/sops-edit.sh platform/argocd/overlays/sys-dev/secret.enc.yaml
 ```
 
-`platform/argocd/overlays/sys-dev/externalsecret-dex.yaml` syncs this value into the
-hub namespace as Secret `argocd-dex-saml` key `caData`.
+Requires the SOPS age private key (`~/.config/sops/age/keys.txt` or `SOPS_AGE_KEY_FILE`).
+See `docs/sops-encryption.md`.
 
 > If your Argo CD version does not expand `$<secret>:<key>` inside `dex.config`, paste the
 > base64 certificate directly into `bootstrap/argocd/values.yaml` (`caData`) as a fallback —

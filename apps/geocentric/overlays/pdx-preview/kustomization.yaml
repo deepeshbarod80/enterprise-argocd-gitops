@@ -3,6 +3,8 @@ kind: Kustomization
 namespace: geocentric
 resources:
   - ../../base
+generators:
+  - secret-generator.yaml
 replicas:
   - name: geocentric-model
     count: 2
@@ -11,13 +13,3 @@ images:
     newTag: v1
 patches:
   - path: patch-resources.yaml
-  - target:
-      kind: ExternalSecret
-      name: geocentric-app-secrets
-    patch: |-
-      - op: replace
-        path: /spec/data/0/remoteRef/key
-        value: gitops/pdx-preview/geocentric
-      - op: replace
-        path: /spec/data/1/remoteRef/key
-        value: gitops/pdx-preview/geocentric

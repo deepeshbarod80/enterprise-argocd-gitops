@@ -80,6 +80,9 @@ reconciles. Promotion is a merge from `develop` → `preview` → `master`.
 - Machine auth for Jenkins: local Argo CD account `jenkins` with an API token, restricted
   to the `applications` project (`gitops.enterprise/component=application` apps).
 - ESO uses IRSA; no static AWS keys in Kubernetes or Git.
+- Secrets committed to Git are SOPS-encrypted (age) and decrypted only in the hub Argo CD
+  repo-server by KSOPS; the age private key is stored in AWS Secrets Manager and mounted
+  from Kubernetes Secret `argocd-sops-age`. See `docs/sops-encryption.md`.
 - Apache exporter drops all capabilities and disallows privilege escalation. Business app
   containers are third-party demo images and should be reviewed before production.
 

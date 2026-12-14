@@ -20,10 +20,14 @@ configs:
     accounts.jenkins: apiKey
     timeout.reconciliation: 180s
     timeout.reconciliation.jitter: 60s
+    # Required for KSOPS (Kustomize SOPS exec plugin) used to decrypt SOPS-encrypted
+    # Secret manifests committed to Git.
+    kustomize.buildOptions: "--enable-alpha-plugins --enable-exec"
     # Dex brokers authentication to AWS IAM Identity Center (AWS SSO) using its
-    # SAML 2.0 custom application. The IdP signing certificate is not stored in
-    # Git: ESO syncs AWS Secrets Manager -> Secret argocd-dex-saml (key caData),
-    # and Argo CD expands $<secret>:<key> references before handing the config to Dex.
+    # SAML 2.0 custom application. The IdP signing certificate is stored as a
+    # SOPS-encrypted Secret in platform/argocd/overlays/sys-dev/secret.enc.yaml and
+    # decrypted by KSOPS into Secret argocd-dex-saml (key caData). Argo CD expands
+    # $<secret>:<key> references before handing the config to Dex.
     dex.config: |
       connectors:
         - type: saml
@@ -106,6 +110,34 @@ server:
 
 repoServer:
   replicas: 2
+  # Custom repo-server image built from docker/argocd-ksops/Dockerfile:
+  # Argo CD repo-server with kustomize + ksops (KSOPS) so it can decrypt
+  # SOPS-encrypted Secret manifests during kustomize build.
+  # Build and push with scripts/build-argocd-ksops-image.sh, then point this
+  # repository/tag at your ECR image (and configure image pull credentials/IRSA).
+  image:
+    repository: REPLACE_AWS_ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com/argocd-ksops
+    tag: v3.6.6-ksops-v4.5.1
+    imagePullPolicy: IfNotPresent
+  imagePullSecrets: []
+  env:
+    - name: XDG_CONFIG_HOME
+      value: /.config
+    - name: SOPS_AGE_KEY_FILE
+      value: /.config/sops/age/keys.txt
+  volumeMounts:
+    - name: sops-age
+      mountPath: /.config/sops/age
+      readOnly: true
+  volumes:
+    - name: sops-age
+      secret:
+        secretName: argocd-sops-age
+        defaultMode: 0444
+  serviceAccount:
+    # For AWS KMS instead of age, annotate this ServiceAccount with an IRSA role
+    # that has kms:Decrypt on the SOPS KMS key, and remove the age volume/env above.
+    annotations: {}
 
 applicationSet:
   replicas: 1

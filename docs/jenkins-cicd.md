@@ -18,8 +18,8 @@ Jenkins multibranch job pointing at this repository:
 Stages:
 
 1. `Checkout`
-2. `Validate manifests` — `ci/scripts/validate.sh` (`kustomize build` / `kubectl kustomize`
-   for every overlay)
+2. `Validate manifests` — `ci/scripts/validate.sh` (SOPS hygiene checks + Kustomize build
+   with `--enable-alpha-plugins --enable-exec` via KSOPS for every overlay)
 3. `Determine target clusters` — branch mapping
 4. `Argo CD sync` — logs in with an API token and runs `argocd app sync`/`wait` with label
    selector `gitops.enterprise/cluster=<cluster>,gitops.enterprise/component=application`
@@ -30,8 +30,13 @@ admin-only.
 
 ### Jenkins prerequisites (GitOps pipeline)
 
-- Agent labelled `argocd-cli` with: `git`, `kustomize` or `kubectl`, `argocd` CLI.
-  Argo CD CLI v2.10+ works with Argo CD 3.6; use the matching major if possible.
+- Agent labelled `argocd-cli` with: `git`, `kustomize` v5 (standalone, supports exec
+  plugins), `ksops` v4.5.1, `argocd` CLI, and optionally `sops` CLI for secret editing.
+  `kubectl kustomize` is not sufficient because KSOPS needs `--enable-exec`.
+- Jenkins *Secret file* credential `sops-age-key` containing the SOPS age private key
+  (`~/.config/sops/age/keys.txt` contents). `Jenkinsfile` exports it as `SOPS_AGE_KEY_FILE`
+  during validation. Store the same private key in AWS Secrets Manager
+  (`gitops/sys-dev/sops-age`) for Argo CD.
 - Global environment variable `ARGOCD_SERVER` (e.g. `argocd.example.com`).
 - Secret text credential `argocd-sync-token` — an Argo CD API token for local account
   `jenkins`.

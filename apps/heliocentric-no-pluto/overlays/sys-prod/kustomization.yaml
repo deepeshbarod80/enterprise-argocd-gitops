@@ -3,6 +3,8 @@ kind: Kustomization
 namespace: heliocentric-no-pluto
 resources:
   - ../../base
+generators:
+  - secret-generator.yaml
 replicas:
   - name: heliocentric-model-no-pluto
     count: 3
@@ -11,13 +13,3 @@ images:
     newTag: no-pluto
 patches:
   - path: patch-resources.yaml
-  - target:
-      kind: ExternalSecret
-      name: heliocentric-no-pluto-app-secrets
-    patch: |-
-      - op: replace
-        path: /spec/data/0/remoteRef/key
-        value: gitops/sys-prod/heliocentric-no-pluto
-      - op: replace
-        path: /spec/data/1/remoteRef/key
-        value: gitops/sys-prod/heliocentric-no-pluto

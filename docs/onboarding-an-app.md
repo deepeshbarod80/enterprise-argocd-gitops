@@ -11,7 +11,7 @@ Create `apps/<app>/base/` containing:
   sidecar)
 - `service.yaml` (`ClusterIP`)
 - `metrics-service.yaml` and `servicemonitor.yaml` (label `release: kube-prometheus-stack`)
-- `externalsecret.yaml` (ExternalSecret → `<app>-secret` from `gitops/<cluster>/<app>`)
+- no plaintext Secret in base; per-cluster secrets are SOPS-encrypted overlay files
 - `kustomization.yaml` listing all resources
 
 ## 2. Add overlays for all five clusters
@@ -19,8 +19,11 @@ Create `apps/<app>/base/` containing:
 For each of `sys-dev`, `pdx-preview`, `sys-prod`, `fra-prod`, `pdx-prod`, create
 `apps/<app>/overlays/<cluster>/`:
 
-- `kustomization.yaml` (namespace, replicas, image name/tag, ExternalSecret key patch)
+- `kustomization.yaml` (namespace, replicas, image name/tag, `generators: [secret-generator.yaml]`)
 - `patch-resources.yaml` (CPU/memory requests and limits by tier)
+- `secret.enc.yaml` — SOPS-encrypted Secret `<app>-secret` with keys `api-key`,
+  `database-password` (create with `./scripts/sops-encrypt.sh`, see `docs/sops-encryption.md`)
+- `secret-generator.yaml` — KSOPS generator pointing at `./secret.enc.yaml`
 
 Copy an existing app overlay and adjust names/namespaces. Keep `images[0].newTag` updated
 by Jenkins via `ci/scripts/update-image-tag.sh`.
@@ -41,10 +44,11 @@ In each `clusters/<cluster>/apps/`, add `app-<app>.yaml` modeled on
 If the app uses a new namespace, add it to `AppProject applications` destinations in
 `bootstrap/argocd/projects.yaml` and re-apply the AppProject on the hub.
 
-## 4. Create secrets in AWS Secrets Manager
+## 4. Encrypt application secrets with SOPS
 
-For each cluster region create `gitops/<cluster>/<app>` with the expected JSON properties
-(see `docs/secrets-aws-secrets-manager.md`).
+Create the per-cluster `secret.enc.yaml` files with placeholder or real values and
+replace them via `./scripts/sops-edit.sh`:
+see `docs/sops-encryption.md` for the format and scripts.
 
 ## 5. Configure the application repo Jenkins pipeline
 

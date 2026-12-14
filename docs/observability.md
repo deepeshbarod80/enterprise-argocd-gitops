@@ -42,8 +42,10 @@ kubectl -n monitoring port-forward svc/kube-prometheus-stack-prometheus 9090:909
 kubectl -n monitoring port-forward svc/kube-prometheus-stack-alertmanager 9093:9093
 ```
 
-Grafana admin user/password come from `gitops/<cluster>/monitoring/grafana` through
-`ExternalSecret grafana-admin-credentials`. No password is stored in Git.
+Grafana admin user/password come from the SOPS-encrypted Secret manifest
+`platform/monitoring/overlays/<cluster>/secret.enc.yaml` (decrypted by KSOPS into
+`grafana-admin-credentials`). The committed value is a placeholder — update it with
+`./scripts/sops-edit.sh` (see `docs/sops-encryption.md`). No plaintext password is stored in Git.
 
 ## Logs: Elasticsearch, Logstash, Kibana (ECK) + Fluent Bit
 

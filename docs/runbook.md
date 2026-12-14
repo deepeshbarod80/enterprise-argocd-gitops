@@ -34,18 +34,46 @@ For spoke clusters use the respective kubeconfig context (`aws eks update-kubeco
   TGW/VPN; public endpoint requires the hub CIDR in `cluster_endpoint_public_access_cidrs`).
 - Check the spoke `argocd-manager` ClusterRoleBinding still exists.
 
-## ExternalSecret not syncing
+## SOPS secret decrypt / ESO age key issues
 
 ```bash
-kubectl get externalsecret -A
-kubectl describe externalsecret -n geocentric geocentric-app-secrets
+# Hub repo-server logs (KSOPS decrypt errors show up here)
+kubectl --context sys-dev -n argocd logs deploy/argocd-repo-server --tail=100
+# SOPS age key secret and its ESO sync
+kubectl --context sys-dev -n argocd get secret argocd-sops-age
+kubectl --context sys-dev -n argocd get externalsecret argocd-sops-age-sync
+kubectl --context sys-dev -n external-secrets logs deploy/external-secrets --tail=100
+# Verify a secret decrypts locally
+./scripts/sops-decrypt.sh apps/geocentric/overlays/sys-dev/secret.enc.yaml
+```
+
+- `no key could decrypt` / `failed to decrypt`: age private key (`keys.txt` in
+  `argocd-sops-age`) does not match the recipient in `.sops.yaml`, or the secret was
+  re-encrypted with a different key. Run `sops updatekeys <file>` after key rotation.
+- `argocd-sops-age` missing or outdated: bootstrap creates it initially; ESO keeps it in
+  sync from AWS Secrets Manager `gitops/sys-dev/sops-age` (region ap-southeast-2).
+  Fix the ESO IRSA `AccessDenied`/`SecretNotFound` as below, then
+  `kubectl -n argocd rollout restart deploy/argocd-repo-server`.
+- `ksops: executable file not found` or `--enable-exec` error: repo-server is not running
+  the custom KSOPS image or `kustomize.buildOptions` is missing. Rebuild/push
+  `docker/argocd-ksops/Dockerfile` (`scripts/build-argocd-ksops-image.sh`) and check
+  `bootstrap/argocd/values.yaml`.
+- Plaintext Secret check failure in CI: encrypt with `./scripts/sops-encrypt.sh` and remove
+  the plaintext file.
+
+## ESO / AWS Secrets Manager not syncing
+
+```bash
+kubectl get clustersecretstore aws-secrets-manager
+kubectl describe externalsecret -n argocd argocd-sops-age-sync
 kubectl -n external-secrets logs deploy/external-secrets --tail=100
 ```
 
 - `AccessDenied` → IRSA role ARN / trust policy / secret prefix mismatch.
-- `SecretNotFound` → wrong cluster/name/region in AWS Secrets Manager.
-- Force refresh: `kubectl -n geocentric annotate externalsecret geocentric-app-secrets
-  force-sync=$(date +%s) --overwrite`.
+- `SecretNotFound` → wrong cluster/name/region in AWS Secrets Manager (`gitops/sys-dev/sops-age`
+  in `ap-southeast-2`).
+- Force refresh:
+  `kubectl -n argocd annotate externalsecret argocd-sops-age-sync force-sync=$(date +%s) --overwrite`.
 
 ## Argo CD SSO login failing
 
@@ -80,11 +108,13 @@ See `docs/authentication-dex-aws-sso.md` troubleshooting:
 This repository is the source of truth for all Argo CD-managed resources:
 
 1. Provision/recover `sys-dev` and obtain a kubeconfig context.
-2. Re-run `bootstrap/argocd/install.sh` (recreates Argo CD, AppProjects, root ApplicationSet;
-   Dex cert is re-synced by ESO once ESO is running).
-3. Re-run `bootstrap/register-clusters.sh` to recreate spoke cluster Secrets.
-4. Ensure AWS Secrets Manager secrets and IAM roles still exist.
-5. Watch root Applications reconcile; workloads on spokes remain running during hub outage.
+2. Ensure the SOPS age private key file is available locally (`~/.config/sops/age/keys.txt`)
+   and the custom KSOPS repo-server image is present in ECR.
+3. Re-run `bootstrap/argocd/install.sh` (recreates the `argocd-sops-age` Secret, Argo CD,
+   AppProjects, root ApplicationSet; encrypted secrets are then decrypted by KSOPS).
+4. Re-run `bootstrap/register-clusters.sh` to recreate spoke cluster Secrets.
+5. Ensure AWS Secrets Manager (`gitops/sys-dev/sops-age`) and IAM roles still exist.
+6. Watch root Applications reconcile; workloads on spokes remain running during hub outage.
 
 Cluster Secrets (bearer tokens) are not in Git and must be recreated by the registration
 script after a hub loss. Back up/etcd encrypt the hub cluster per EKS best practice.
