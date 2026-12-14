@@ -1,6 +1,6 @@
 # Bootstrap order
 
-1. Edit placeholders: `REPLACE_ORG`, `argocd.example.com`, `REPLACE_AWS_ACCOUNT_ID`,
+1. Edit placeholders: `deepeshbarod80`, `argocd.example.com`, `REPLACE_AWS_ACCOUNT_ID`,
    IAM Identity Center `ssoURL`, and EKS cluster names in `clusters.env`.
 2. Ensure kubeconfig has a context for the hub (`sys-dev`; or set `HUB_CONTEXT`).
 3. Run `./bootstrap/argocd/install.sh` — installs Argo CD (Helm chart 10.20.12), applies

@@ -53,7 +53,7 @@ Copy `ci/jenkins/Jenkinsfile.app` to each application source repository and adju
 
 - `APP_NAME` (must match `apps/<app>`)
 - `AWS_REGION` and `ECR_REGISTRY`
-- `GITOPS_REPO` (replace `REPLACE_ORG`)
+- `GITOPS_REPO` (replace `deepeshbarod80`)
 - the build/test stage
 
 Required Jenkins credentials:

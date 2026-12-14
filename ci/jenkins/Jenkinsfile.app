@@ -34,7 +34,7 @@ pipeline {
         APP_NAME      = 'geocentric' // change per application repo
         AWS_REGION    = 'ap-southeast-2'
         ECR_REGISTRY  = 'REPLACE_AWS_ACCOUNT_ID.dkr.ecr.ap-southeast-2.amazonaws.com'
-        GITOPS_REPO   = 'github.com/REPLACE_ORG/enterprise-argocd-gitops.git'
+        GITOPS_REPO   = 'github.com/deepeshbarod80/enterprise-argocd-gitops.git'
         GITOPS_DIR    = '.gitops'
     }
 

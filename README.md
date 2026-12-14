@@ -113,7 +113,7 @@ enterprise-argocd-gitops/
 ## Quick start
 
 1. **Create the GitHub repository** and replace placeholders:
-   - `REPLACE_ORG` everywhere (`grep -R REPLACE_ORG .`)
+   - `deepeshbarod80` everywhere (`grep -R deepeshbarod80 .`)
    - `argocd.example.com` in `bootstrap/argocd/values.yaml`
    - `REPLACE_AWS_ACCOUNT_ID` in `platform/**/values-*.yaml`
    - EKS cluster names in `bootstrap/clusters.env`
@@ -134,7 +134,7 @@ enterprise-argocd-gitops/
 6. **Configure Jenkins** credentials and jobs (`docs/jenkins-cicd.md`).
 7. **Push branches**:
    ```bash
-   git remote add origin git@github.com:REPLACE_ORG/enterprise-argocd-gitops.git
+   git remote add origin git@github.com:deepeshbarod80/enterprise-argocd-gitops.git
    git push -u origin develop preview master
    ```
 

@@ -1,6 +1,6 @@
 # Argo CD hub (installed only on sys-dev / Sydney dev cluster).
 # Helm chart: argo/argo-cd 10.20.12 (Argo CD v3.6.6).
-# Replace REPLACE_ORG, argocd.example.com, the AWS account placeholders and the
+# Replace deepeshbarod80, argocd.example.com, the AWS account placeholders and the
 # IAM Identity Center SAML values before running bootstrap/argocd/install.sh.
 
 nameOverride: argocd

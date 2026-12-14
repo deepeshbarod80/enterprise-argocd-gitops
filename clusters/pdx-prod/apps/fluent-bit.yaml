@@ -21,7 +21,7 @@ spec:
         valueFiles:
           - $values/platform/logging/fluent-bit/values-common.yaml
           - $values/platform/logging/fluent-bit/values-pdx-prod.yaml
-    - repoURL: https://github.com/REPLACE_ORG/enterprise-argocd-gitops.git
+    - repoURL: https://github.com/deepeshbarod80/enterprise-argocd-gitops.git
       targetRevision: master
       ref: values
   destination:

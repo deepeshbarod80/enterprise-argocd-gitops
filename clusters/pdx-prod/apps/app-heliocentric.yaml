@@ -14,7 +14,7 @@ metadata:
 spec:
   project: applications
   source:
-    repoURL: https://github.com/REPLACE_ORG/enterprise-argocd-gitops.git
+    repoURL: https://github.com/deepeshbarod80/enterprise-argocd-gitops.git
     targetRevision: master
     path: apps/heliocentric/overlays/pdx-prod
   destination:

@@ -33,7 +33,7 @@ spec:
     spec:
       project: platform
       source:
-        repoURL: https://github.com/REPLACE_ORG/enterprise-argocd-gitops.git
+        repoURL: https://github.com/deepeshbarod80/enterprise-argocd-gitops.git
         targetRevision: '{{ .branch }}'
         path: 'clusters/{{ .cluster }}/apps'
       destination:
