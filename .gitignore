@@ -1,0 +1,17 @@
+# Local editor / OS files
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# Never commit secrets, kubeconfigs, decrypted manifests or local state
+*.pem
+*.key
+kubeconfig*
+secrets.local.*
+.env
+.env.*
+*.decrypted
+tmp/
+.terraform/

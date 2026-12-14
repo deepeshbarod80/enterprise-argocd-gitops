@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sys-prod-eck-operator
+  namespace: argocd
+  labels:
+    gitops.enterprise/cluster: sys-prod
+    gitops.enterprise/component: platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  sources:
+    - repoURL: https://helm.elastic.co
+      chart: eck-operator
+      targetRevision: 3.6.0
+      helm:
+        releaseName: eck-operator
+        valueFiles:
+          - $values/platform/logging/eck-operator/values-common.yaml
+    - repoURL: https://github.com/REPLACE_ORG/enterprise-argocd-gitops.git
+      targetRevision: master
+      ref: values
+  destination:
+    name: sys-prod
+    namespace: elastic-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - ApplyOutOfSyncOnly=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: geocentric-model-metrics
+  labels:
+    app: geocentric-model
+    component: metrics
+spec:
+  ports:
+    - name: metrics
+      port: 9117
+      protocol: TCP
+      targetPort: metrics
+  selector:
+    app: geocentric-model
+  type: ClusterIP

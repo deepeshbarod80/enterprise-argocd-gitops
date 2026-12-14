@@ -1,0 +1,31 @@
+apiVersion: kibana.k8s.elastic.co/v1
+kind: Kibana
+metadata:
+  name: logging
+  labels:
+    app.kubernetes.io/name: logging
+    app.kubernetes.io/component: kibana
+spec:
+  version: 8.17.0
+  count: 1
+  elasticsearchRef:
+    name: logging
+  http:
+    service:
+      spec:
+        type: ClusterIP
+  podTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: logging
+        app.kubernetes.io/component: kibana
+    spec:
+      containers:
+        - name: kibana
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi

@@ -1,0 +1,21 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: heliocentric-model-no-pluto
+  namespace: heliocentric-no-pluto
+  labels:
+    release: kube-prometheus-stack
+    app: heliocentric-model-no-pluto
+spec:
+  namespaceSelector:
+    matchNames:
+      - heliocentric-no-pluto
+  selector:
+    matchLabels:
+      app: heliocentric-model-no-pluto
+      component: metrics
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 30s
+      scrapeTimeout: 10s

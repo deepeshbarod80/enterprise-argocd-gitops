@@ -1,0 +1,9 @@
+# Descriptive metadata only - this file is not applied to Kubernetes.
+name: fra-prod
+role: spoke
+branch: master
+aws_region: eu-central-1
+argocd_destination: fra-prod
+eks_cluster_name: REPLACE_EKS_CLUSTER_NAME_FRA-PROD
+aws_account_id: "REPLACE_AWS_ACCOUNT_ID"
+storage_class: gp3

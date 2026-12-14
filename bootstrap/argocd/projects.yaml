@@ -1,0 +1,56 @@
+# Apply once to the Argo CD hub (sys-dev) before the root ApplicationSet.
+# Blast-radius boundaries for platform add-ons and business applications.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  description: Platform add-ons (Argo CD hub tooling, ESO, monitoring, logging)
+  sourceRepos:
+    - https://github.com/REPLACE_ORG/enterprise-argocd-gitops.git
+    - https://charts.external-secrets.io
+    - https://prometheus-community.github.io/helm-charts
+    - https://helm.elastic.co
+    - https://fluent.github.io/helm-charts
+  destinations:
+    - server: '*'
+      namespace: argocd
+    - server: '*'
+      namespace: external-secrets
+    - server: '*'
+      namespace: monitoring
+    - server: '*'
+      namespace: logging
+    - server: '*'
+      namespace: elastic-system
+    - server: '*'
+      namespace: kube-system
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: applications
+  namespace: argocd
+spec:
+  description: Business applications (geocentric, heliocentric, heliocentric-no-pluto)
+  sourceRepos:
+    - https://github.com/REPLACE_ORG/enterprise-argocd-gitops.git
+  destinations:
+    - server: '*'
+      namespace: geocentric
+    - server: '*'
+      namespace: heliocentric
+    - server: '*'
+      namespace: heliocentric-no-pluto
+  # Business apps are namespace-scoped only; they cannot create cluster-wide resources.
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'

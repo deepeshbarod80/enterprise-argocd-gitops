@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: geocentric-model
+  labels:
+    app: geocentric-model
+    app.kubernetes.io/name: geocentric
+    app.kubernetes.io/part-of: geocentric
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: geocentric-model
+  template:
+    metadata:
+      labels:
+        app: geocentric-model
+        app.kubernetes.io/name: geocentric
+    spec:
+      containers:
+        - name: geocentric-model
+          image: siddharth67/geocentric-solar-system:v1
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          envFrom:
+            - secretRef:
+                name: geocentric-secret
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+        - name: apache-exporter
+          image: quay.io/lusitaniae/apache-exporter:v0.13.4
+          args:
+            - "--scrape_uri=http://127.0.0.1:80/server-status?auto"
+            - "--telemetry.address=:9117"
+          ports:
+            - name: metrics
+              containerPort: 9117
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL

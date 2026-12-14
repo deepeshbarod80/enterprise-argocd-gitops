@@ -1,0 +1,9 @@
+# Descriptive metadata only - this file is not applied to Kubernetes.
+name: sys-dev
+role: hub
+branch: develop
+aws_region: ap-southeast-2
+argocd_destination: in-cluster
+eks_cluster_name: REPLACE_EKS_CLUSTER_NAME_SYS-DEV
+aws_account_id: "REPLACE_AWS_ACCOUNT_ID"
+storage_class: gp3

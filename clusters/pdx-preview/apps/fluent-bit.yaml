@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pdx-preview-fluent-bit
+  namespace: argocd
+  labels:
+    gitops.enterprise/cluster: pdx-preview
+    gitops.enterprise/component: platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  sources:
+    - repoURL: https://fluent.github.io/helm-charts
+      chart: fluent-bit
+      targetRevision: 0.59.0
+      helm:
+        releaseName: fluent-bit
+        valueFiles:
+          - $values/platform/logging/fluent-bit/values-common.yaml
+          - $values/platform/logging/fluent-bit/values-pdx-preview.yaml
+    - repoURL: https://github.com/REPLACE_ORG/enterprise-argocd-gitops.git
+      targetRevision: preview
+      ref: values
+  destination:
+    name: pdx-preview
+    namespace: logging
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - ApplyOutOfSyncOnly=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

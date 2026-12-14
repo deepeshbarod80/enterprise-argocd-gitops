@@ -1,0 +1,55 @@
+# Applied once to the Argo CD hub (sys-dev).
+# Creates one app-of-apps root per cluster. Every root lives on the hub and syncs
+# clusters/<cluster>/apps from the branch mapped to that cluster.
+# The child Applications created by each root point at the remote cluster via
+# spec.destination.name (sys-dev uses the built-in in-cluster destination).
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: cluster-roots
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - cluster: sys-dev
+            branch: develop
+          - cluster: pdx-preview
+            branch: preview
+          - cluster: sys-prod
+            branch: master
+          - cluster: fra-prod
+            branch: master
+          - cluster: pdx-prod
+            branch: master
+  template:
+    metadata:
+      name: 'root-{{ .cluster }}'
+      labels:
+        gitops.enterprise/component: app-of-apps
+        gitops.enterprise/cluster: '{{ .cluster }}'
+    spec:
+      project: platform
+      source:
+        repoURL: https://github.com/REPLACE_ORG/enterprise-argocd-gitops.git
+        targetRevision: '{{ .branch }}'
+        path: 'clusters/{{ .cluster }}/apps'
+      destination:
+        name: in-cluster
+        namespace: argocd
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=false
+          - PrunePropagationPolicy=foreground
+          - PruneLast=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m

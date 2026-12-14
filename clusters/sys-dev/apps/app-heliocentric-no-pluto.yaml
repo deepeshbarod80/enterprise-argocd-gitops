@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sys-dev-app-heliocentric-no-pluto
+  namespace: argocd
+  labels:
+    gitops.enterprise/cluster: sys-dev
+    gitops.enterprise/component: application
+    gitops.enterprise/app: heliocentric-no-pluto
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: applications
+  source:
+    repoURL: https://github.com/REPLACE_ORG/enterprise-argocd-gitops.git
+    targetRevision: develop
+    path: apps/heliocentric-no-pluto/overlays/sys-dev
+  destination:
+    name: in-cluster
+    namespace: heliocentric-no-pluto
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+      - PruneLast=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

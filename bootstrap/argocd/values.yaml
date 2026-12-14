@@ -1,0 +1,114 @@
+# Argo CD hub (installed only on sys-dev / Sydney dev cluster).
+# Helm chart: argo/argo-cd 10.20.12 (Argo CD v3.6.6).
+# Replace REPLACE_ORG, argocd.example.com, the AWS account placeholders and the
+# IAM Identity Center SAML values before running bootstrap/argocd/install.sh.
+
+nameOverride: argocd
+global:
+  domain: argocd.example.com
+
+crds:
+  install: true
+  keep: true
+
+configs:
+  cm:
+    url: https://argocd.example.com
+    # SSO only. Break-glass procedure is documented in docs/authentication-dex-aws-sso.md.
+    admin.enabled: false
+    # Local machine account used by Jenkins to generate API tokens (no web login).
+    accounts.jenkins: apiKey
+    timeout.reconciliation: 180s
+    timeout.reconciliation.jitter: 60s
+    # Dex brokers authentication to AWS IAM Identity Center (AWS SSO) using its
+    # SAML 2.0 custom application. The IdP signing certificate is not stored in
+    # Git: ESO syncs AWS Secrets Manager -> Secret argocd-dex-saml (key caData),
+    # and Argo CD expands $<secret>:<key> references before handing the config to Dex.
+    dex.config: |
+      connectors:
+        - type: saml
+          id: aws-sso
+          name: AWS IAM Identity Center
+          config:
+            # SAML 2.0 SSO URL shown in the IAM Identity Center application metadata.
+            ssoURL: https://REPLACE_WITH_IAM_IDENTITY_CENTER_SAML_SSO_URL
+            # Base64-encoded PEM certificate of the IAM Identity Center SAML IdP.
+            caData: $argocd-dex-saml:caData
+            # Must match the ACS URL configured in the IAM Identity Center application.
+            redirectURI: https://argocd.example.com/api/dex/callback
+            # Must match the Application Sp Entity ID / Audience in IAM Identity Center.
+            issuer: https://argocd.example.com/api/dex
+            usernameAttr: email
+            emailAttr: email
+            groupsAttr: groups
+            groupsDelim: ","
+
+  params:
+    # TLS is terminated at the internal ALB/Ingress; keep the in-cluster Service HTTP.
+    server.insecure: true
+
+  rbac:
+    # Least privilege: authenticated users without a matching group get read-only access.
+    policy.default: role:readonly
+    scopes: "[groups, email]"
+    policy.csv: |
+      # IAM Identity Center group -> Argo CD role mappings.
+      g, argocd-admins, role:admin
+      g, platform-sre, role:admin
+      g, developers, role:developer
+
+      # Developers can inspect and manually sync application-project apps
+      # (geocentric, heliocentric, heliocentric-no-pluto) but cannot touch platform add-ons.
+      p, role:developer, applications, get, applications/*, allow
+      p, role:developer, applications, sync, applications/*, allow
+      p, role:developer, applications, action/*, applications/*, allow
+      p, role:developer, logs, get, applications/*, allow
+      p, role:developer, projects, get, applications, allow
+      p, role:developer, repositories, get, *, allow
+      p, role:developer, clusters, get, *, allow
+
+      # Jenkins CI account: limited to application-project apps.
+      g, jenkins, role:ci
+      p, role:ci, applications, get, applications/*, allow
+      p, role:ci, applications, sync, applications/*, allow
+      p, role:ci, logs, get, applications/*, allow
+      p, role:ci, projects, get, applications, allow
+      p, role:ci, repositories, get, *, allow
+
+dex:
+  enabled: true
+  replicas: 1
+
+redis:
+  enabled: true
+
+controller:
+  replicas: 1
+
+server:
+  replicas: 2
+  service:
+    type: ClusterIP
+  ingress:
+    # Enable after an AWS Load Balancer Controller / Ingress controller is installed
+    # and an ACM certificate exists. Keep TLS in sync with configs.params.server.insecure.
+    enabled: false
+    controller: generic
+    ingressClassName: alb
+    annotations:
+      alb.ingress.kubernetes.io/scheme: internal
+      alb.ingress.kubernetes.io/target-type: ip
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+      alb.ingress.kubernetes.io/ssl-redirect: "443"
+      alb.ingress.kubernetes.io/certificate-arn: REPLACE_WITH_ACM_CERTIFICATE_ARN
+    hostname: argocd.example.com
+    tls: false
+
+repoServer:
+  replicas: 2
+
+applicationSet:
+  replicas: 1
+
+notifications:
+  enabled: false

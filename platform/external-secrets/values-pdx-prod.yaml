@@ -1,0 +1,13 @@
+# IRSA role must trust the EKS cluster OIDC provider and allow
+# secretsmanager:GetSecretValue / DescribeSecret on gitops/pdx-prod/* (plus KMS decrypt).
+# See docs/secrets-aws-secrets-manager.md.
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::REPLACE_AWS_ACCOUNT_ID:role/eso-pdx-prod
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

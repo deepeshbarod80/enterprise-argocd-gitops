@@ -1,0 +1,9 @@
+# Descriptive metadata only - this file is not applied to Kubernetes.
+name: pdx-preview
+role: spoke
+branch: preview
+aws_region: us-west-2
+argocd_destination: pdx-preview
+eks_cluster_name: REPLACE_EKS_CLUSTER_NAME_PDX-PREVIEW
+aws_account_id: "REPLACE_AWS_ACCOUNT_ID"
+storage_class: gp3
