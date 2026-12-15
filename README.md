@@ -101,7 +101,8 @@ enterprise-argocd-gitops/
 │   ├── scripts/                        # validate.sh, update-image-tag.sh, argocd-sync.sh
 │   └── jenkins/Jenkinsfile.app         # template pipeline for application repos
 ├── Jenkinsfile                         # GitOps repo validation + Argo CD sync pipeline
-└── docs/                               # design, runbooks, authentication and onboarding guides
+└── docs/                               # design, runbooks, authentication, onboarding and Argo CD CLI guides
+    └── argocd-cli/                     # complete argocd command reference by category
 ```
 
 ## Requirement mapping
@@ -171,6 +172,26 @@ enterprise-argocd-gitops/
 Each app keeps its Apache exporter sidecar and ServiceMonitor. Services are `ClusterIP`
 (change to Ingress/ALB per your exposure requirements). Secrets are SOPS-encrypted
 `secret.enc.yaml` manifests generated into `<app>-secret` and injected via `envFrom`.
+
+## Documentation
+
+| Guide | Contents |
+|---|---|
+| [`docs/argocd-cli/README.md`](docs/argocd-cli/README.md) | Argo CD CLI command reference index, global flags, version notes |
+| [`docs/argocd-cli/01-auth-context-accounts.md`](docs/argocd-cli/01-auth-context-accounts.md) | `login`, `logout`, `relogin`, `context`, `account`, `version`, `completion` |
+| [`docs/argocd-cli/02-applications.md`](docs/argocd-cli/02-applications.md) | All `argocd app` commands and repo-specific examples |
+| [`docs/argocd-cli/03-applicationsets.md`](docs/argocd-cli/03-applicationsets.md) | `argocd appset` and `cluster-roots` ApplicationSet |
+| [`docs/argocd-cli/04-clusters.md`](docs/argocd-cli/04-clusters.md) | `argocd cluster` / `admin cluster` commands and spoke registration |
+| [`docs/argocd-cli/05-repositories-certs-gpg.md`](docs/argocd-cli/05-repositories-certs-gpg.md) | `repo`, `repocreds`, `cert`, `gpg` |
+| [`docs/argocd-cli/06-projects.md`](docs/argocd-cli/06-projects.md) | `argocd proj` — sources, destinations, roles, tokens, sync windows, resource lists |
+| [`docs/argocd-cli/07-admin.md`](docs/argocd-cli/07-admin.md) | `argocd admin` — export/import, dashboard, settings validation, notifications |
+| [`docs/argocd-cli/08-enterprise-workflows.md`](docs/argocd-cli/08-enterprise-workflows.md) | Day-2 sync, promotion, rollback, freezes, Jenkins tokens, disaster recovery |
+| [`docs/argocd-cli/09-cheatsheet.md`](docs/argocd-cli/09-cheatsheet.md) | One-page CLI cheat sheet |
+| [`docs/architecture.md`](docs/architecture.md) | Hub/spoke and app-of-apps architecture |
+| [`docs/runbook.md`](docs/runbook.md) | Operations runbook and troubleshooting |
+| [`docs/branch-and-promotion.md`](docs/branch-and-promotion.md) | Branch-to-cluster promotion model |
+| [`docs/sops-encryption.md`](docs/sops-encryption.md) | SOPS/KSOPS secret workflow |
+| [`docs/authentication-dex-aws-sso.md`](docs/authentication-dex-aws-sso.md) | Dex + AWS IAM Identity Center SSO |
 
 ## Important notes
 
